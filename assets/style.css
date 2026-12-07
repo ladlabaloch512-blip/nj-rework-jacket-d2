@@ -232,6 +232,7 @@ footer.site a.fl:hover{color:var(--gold)}
   .feat-split{grid-template-columns:repeat(2,1fr);gap:26px 14px}
   .feat-side{display:contents}
   .feat-big .pic img{aspect-ratio:4/5}
+  .pd{gap:var(--s3)}
   .pd .main-img{aspect-ratio:4/3}
   .pd .thumbs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
   .pd .thumbs img{width:64px;height:76px;flex:none}
