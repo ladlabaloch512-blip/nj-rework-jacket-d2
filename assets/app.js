@@ -61,6 +61,8 @@ function renderChrome(){
   '</div><div class="foot-bar"><span>Crafted by ABIZ Global Services</span><span><a href="privacy.html" style="color:var(--faint)">Privacy</a> &nbsp; <a href="terms.html" style="color:var(--faint)">Terms</a> &nbsp; <a href="admin.html" style="color:var(--faint)">Admin</a></span></div></div></footer>'+
   (document.body.getAttribute('data-page')==='admin'?'':'<a class="wa-float" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'+ICON.wa+'</a>')+
   '<button class="to-top" id="to-top" aria-label="Back to top">&#8593;</button>';
+  var wf=f.querySelector('.wa-float'),footEl=f.querySelector('footer.site');
+  if(wf&&footEl&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){wf.classList.toggle('away',en.isIntersecting)})},{rootMargin:'0px 0px -8px 0px'}).observe(footEl)}
   var tt=document.getElementById('to-top');tt.style.display='none';
   window.addEventListener('scroll',function(){tt.style.display=window.scrollY>600?'block':'none'},{passive:true});
   tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});

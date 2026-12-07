@@ -195,7 +195,8 @@ footer.site a.fl:hover{color:var(--gold)}
 .news-form{display:flex;margin-top:14px}
 .news-form input{flex:1;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:12px;min-height:48px;min-width:0;font-size:15px}
 .news-form button{background:var(--gold);color:var(--gold-ink);border:0;padding:0 20px;font-weight:bold;cursor:pointer;min-height:48px}
-.wa-float{position:fixed;right:14px;bottom:14px;z-index:70;background:var(--gold);color:var(--gold-ink);width:52px;height:52px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.5)}
+.wa-float{position:fixed;right:14px;bottom:14px;z-index:70;background:var(--gold);color:var(--gold-ink);width:52px;height:52px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(0,0,0,.5);transition:opacity .25s ease,transform .25s ease}
+.wa-float.away{opacity:0;pointer-events:none;transform:translateY(10px)}
 .wa-float svg{width:26px;height:26px}
 .to-top{position:fixed;right:14px;bottom:80px;z-index:70;background:var(--surface2);color:var(--ink);border:0;width:48px;height:48px;cursor:pointer;font-size:18px}
 .filters-toggle{display:none}
