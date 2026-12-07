@@ -26,7 +26,7 @@ function cartCount(){return cart.reduce(function(a,i){return a+i.qty},0)}
 function renderChrome(){
  var h=document.getElementById('site-header'),f=document.getElementById('site-footer');
  if(h){h.innerHTML=
-  '<div class="announce">'+esc(settings.announcement)+'</div>'+
+  '<div class="announce"><span class="ann-full">'+esc(settings.announcement)+'</span><span class="ann-short">Premium Quality Jackets, Wholesale Supplier</span></div>'+
   '<header class="site"><div class="wrap header-row">'+
   '<a class="brand" href="index.html"><img src="assets/logo.jpg" alt="NJ Rework Jacket logo"><span><span class="bname">NJ Rework Jacket</span><br><span class="btag">Premium Quality Jackets</span></span></a>'+
   '<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="shop.html">Categories</a><a href="wholesale.html">Wholesale</a><a href="process.html">Our Process</a><a href="gallery.html">Gallery</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>'+
@@ -59,7 +59,7 @@ function renderChrome(){
   '<div><h3>Shop</h3>'+categories.map(function(c){return '<a class="fl" href="category.html?cat='+c.id+'">'+esc(c.name)+'</a>'}).join('')+'<a class="fl" href="shop.html">All Jackets</a><a class="fl" href="wholesale.html">Wholesale</a></div>'+
   '<div><h3>Help and Contact</h3><a class="fl" href="size-guide.html">Size Guide</a><a class="fl" href="care-guide.html">Jacket Care Guide</a><a class="fl" href="faq.html">FAQ</a><a class="fl" href="contact.html">Contact</a><a class="fl" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener">WhatsApp: '+esc(settings.whatsapp)+'</a><span class="fl" style="display:block;color:var(--muted);padding:9px 0">Email: '+(settings.email?esc(settings.email):'to be confirmed')+'</span>'+(pays.length?'<span class="fl" style="display:block;color:var(--muted);padding:9px 0">Payment: '+pays.join(', ')+'</span>':'')+'</div>'+
   '</div><div class="foot-bar"><span>Crafted by ABIZ Global Services</span><span><a href="privacy.html" style="color:var(--faint)">Privacy</a> &nbsp; <a href="terms.html" style="color:var(--faint)">Terms</a> &nbsp; <a href="admin.html" style="color:var(--faint)">Admin</a></span></div></div></footer>'+
-  '<a class="wa-float" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'+ICON.wa+'</a>'+
+  (document.body.getAttribute('data-page')==='admin'?'':'<a class="wa-float" href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'+ICON.wa+'</a>')+
   '<button class="to-top" id="to-top" aria-label="Back to top">&#8593;</button>';
   var tt=document.getElementById('to-top');tt.style.display='none';
   window.addEventListener('scroll',function(){tt.style.display=window.scrollY>600?'block':'none'},{passive:true});
@@ -113,7 +113,6 @@ function initHome(){
  var feat=products.filter(function(p){return p.isFeatured});
  if(fb&&feat.length){fb.innerHTML=cardHTML(feat[0]);bindCards(fb)}
  if(fs){gridInto(fs,feat.slice(1,5))}
- gridInto(document.getElementById('home-products'),products.slice(0,8));
  var g=document.getElementById('home-gallery');
  if(g){g.innerHTML=[2,9,17,21].map(function(n){var p=products[n-1];return '<figure><a href="product.html?id='+p.id+'"><img src="'+p.images[0]+'" alt="'+esc(p.name)+'"></a><figcaption>'+esc(p.name)+'</figcaption></figure>'}).join('')}
 }
@@ -134,6 +133,8 @@ function shopList(base){
   gridInto(document.getElementById('shop-grid'),out);
  }
  [fc,fm,fs,fp,so].forEach(function(el){if(el)el.addEventListener('change',apply)});
+ var ft=document.getElementById('filters-toggle'),fbod=document.getElementById('filters-body');
+ if(ft&&fbod)ft.addEventListener('click',function(){var open=fbod.classList.toggle('open');ft.setAttribute('aria-expanded',open?'true':'false')});
  var qi=document.getElementById('shop-q');if(qi&&q)qi.value=q;
  apply();
 }
@@ -216,7 +217,7 @@ function initCheckout(){
 }
 function initThankYou(){
  var o=ls(K.last,null);var el=document.getElementById('ty-body');if(!el)return;
- if(!o){el.innerHTML='<div class="empty"><h2>No recent order</h2><p>When you place an order, its confirmation will appear here.</p><a class="btn" href="shop.html">Browse Jackets</a></div>';return}
+ if(!o){el.innerHTML='<div class="empty"><h1>No recent order</h1><p>When you place an order, its confirmation will appear here.</p><a class="btn" href="shop.html">Browse Jackets</a></div>';return}
  el.innerHTML='<h1 style="margin-bottom:10px">Thank You, '+esc(o.name||'')+'</h1><p class="lede">Your order <strong style="color:var(--gold)">'+o.number+'</strong> is received. Payment: '+esc(o.payment)+'. Total: '+money(o.total)+'.</p><p class="muted" style="margin-top:14px;max-width:60ch">What happens next: we reply to confirm your order details, including delivery charges and times, before anything is finalised. '+(o.receipt?('Receipt received: '+esc(o.receipt)+'.'):'')+'</p><div style="margin-top:26px"><a class="btn" href="shop.html">Continue Shopping</a></div>';
 }
 function initWishlist(){

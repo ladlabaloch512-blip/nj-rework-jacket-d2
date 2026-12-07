@@ -6,16 +6,17 @@
 <title>Shop All Jackets: NJ Rework Jacket</title>
 <meta name="description" content="Browse all 24 jackets in the NJ Rework Jacket starting catalogue. Filter by category, material, size and price.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body data-page="shop">
 <div id="site-header"></div>
 <main><div class="wrap">
 <div class="page-head"><div class="crumb"><a href="index.html">Home</a> / Shop</div>
 <h1>Shop All Jackets</h1>
-<p>Filter by category, material, size and price, or search by name. Prices are starting catalogue prices, editable by the store in Admin.</p></div>
+<p>Filter by category, material, size and price, or search by name. Prices are starting catalogue prices. Final wholesale rates are confirmed when your order is placed.</p></div>
 <div class="shop-layout">
 <aside class="filters">
+<div class="filters-body" id="filters-body">
 <h3 style="margin-top:0">Category</h3>
 <select id="f-cat" aria-label="Filter by category"><option value="">All Categories</option><option value="rework-jackets">Rework Jackets</option><option value="workwear-jackets">Workwear Jackets</option><option value="leather-jackets">Leather Jackets</option><option value="denim-jackets">Denim Jackets</option><option value="bomber-jackets">Bomber Jackets</option><option value="winter-polyester-jackets">Winter &amp; Polyester Jackets</option></select>
 <h3>Material</h3>
@@ -24,9 +25,11 @@
 <select id="f-size" aria-label="Filter by size"><option value="">All Sizes</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
 <h3>Price</h3>
 <select id="f-price" aria-label="Filter by price"><option value="">All Prices</option><option value="0-6000">Under PKR 6,000</option><option value="6000-9000">PKR 6,000 to 9,000</option><option value="9000-20000">PKR 9,000 and above</option></select>
+</div>
 </aside>
 <div>
 <div class="toolbar"><span class="muted" id="result-count"></span>
+<button type="button" class="filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="filters-body">Filters</button>
 <label class="small">Sort <select id="sort" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="name">Name</option></select></label></div>
 <div class="grid" id="shop-grid"></div>
 </div>
@@ -34,7 +37,7 @@
 <div style="height:64px"></div>
 </div></main>
 <div id="site-footer"></div>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 </body>
 </html>

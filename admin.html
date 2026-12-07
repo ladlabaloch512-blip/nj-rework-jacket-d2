@@ -6,7 +6,7 @@
 <title>Admin: NJ Rework Jacket, Design 2</title>
 <meta name="description" content="Store settings for NJ Rework Jacket: products, prices, WhatsApp and payment options.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=2">
 </head>
 <body data-page="admin">
 <div id="site-header"></div>
@@ -45,6 +45,7 @@
 
 <div class="admin-sec"><h2>Products and Prices</h2>
 <p class="muted" style="margin:10px 0">Edit a price or stock state, then save. The shop, home and product pages update on their next load.</p>
+<p class="small tbl-hint">Swipe the table sideways to see the Stock column.</p>
 <div class="tbl-wrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Price (PKR)</th><th>Stock</th></tr></thead><tbody id="prod-rows"></tbody></table></div>
 <button class="btn" id="prod-save" style="margin-top:18px">Save Product Changes</button>
 <p class="small" id="prod-msg" style="margin-top:10px"></p></div>
@@ -62,8 +63,8 @@
 </div>
 </div></main>
 <div id="site-footer"></div>
-<script src="assets/data.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/data.js?v=2"></script>
+<script src="assets/app.js?v=2"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  var N=window.NJD2,K=N.K,ls=N.ls,sv=N.sv,S=N.settings,P=N.products;
