@@ -23,6 +23,10 @@ var ICON={
  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.7-1-4-1.6-6.5-5.6-6.7-5.9-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .8.7l1 2.4c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2.3 1.1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>'};
 function cartCount(){return cart.reduce(function(a,i){return a+i.qty},0)}
+var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var toastTimer=null;
+function showToast(msg){var t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2400)}
+function popBadge(){var b=document.getElementById('cart-badge');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
 function renderChrome(){
  var h=document.getElementById('site-header'),f=document.getElementById('site-footer');
  if(h){h.innerHTML=
@@ -32,8 +36,8 @@ function renderChrome(){
   '<nav class="main" aria-label="Main"><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="shop.html">Categories</a><a href="wholesale.html">Wholesale</a><a href="process.html">Our Process</a><a href="gallery.html">Gallery</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>'+
   '<div class="head-actions">'+
   '<button class="icon-btn" id="h-search" aria-label="Search jackets">'+ICON.search+'</button>'+
-  '<a class="icon-btn wish-btn" href="wishlist.html" aria-label="Wishlist">'+ICON.heart+(wish.length?'<span class="count-badge">'+wish.length+'</span>':'')+'</a>'+
-  '<a class="icon-btn" href="cart.html" aria-label="Cart">'+ICON.bag+(cartCount()?'<span class="count-badge">'+cartCount()+'</span>':'')+'</a>'+
+  '<a class="icon-btn wish-btn" href="wishlist.html" aria-label="Wishlist">'+ICON.heart+(wish.length?'<span class="count-badge" id="wish-badge">'+wish.length+'</span>':'')+'</a>'+
+  '<a class="icon-btn" href="cart.html" aria-label="Cart">'+ICON.bag+(cartCount()?'<span class="count-badge" id="cart-badge">'+cartCount()+'</span>':'')+'</a>'+
   '<button class="icon-btn burger" id="h-burger" aria-label="Open menu">'+ICON.menu+'</button>'+
   '</div></div>'+
   '<div class="wrap search-row" id="search-row"><form class="search-form" id="search-form"><input type="search" name="q" placeholder="Search jackets, for example leather or bomber" aria-label="Search jackets"><button type="submit">Search</button></form></div>'+
@@ -51,6 +55,8 @@ function renderChrome(){
   d.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){d.classList.remove('open')})});
   document.getElementById('h-search').addEventListener('click',function(){var r=document.getElementById('search-row');r.classList.toggle('open');if(r.classList.contains('open'))r.querySelector('input').focus()});
   document.getElementById('search-form').addEventListener('submit',function(e){e.preventDefault();var q=this.q.value.trim();location.href='shop.html'+(q?('?q='+encodeURIComponent(q)):'')});
+  var hs=h.querySelector('header.site');
+  window.addEventListener('scroll',function(){if(hs)hs.classList.toggle('scrolled',window.scrollY>8)},{passive:true});
  }
  if(f){var pays=[];if(settings.payments.cod&&settings.payments.cod.on)pays.push('Cash on Delivery');if(settings.payments.bank&&settings.payments.bank.on)pays.push('Bank Transfer');if(settings.payments.whatsappOrder&&settings.payments.whatsappOrder.on)pays.push('Order via WhatsApp');
   f.innerHTML='<footer class="site"><div class="wrap"><div class="foot-main">'+
@@ -63,10 +69,10 @@ function renderChrome(){
   '<button class="to-top" id="to-top" aria-label="Back to top">&#8593;</button>';
   var wf=f.querySelector('.wa-float'),footEl=f.querySelector('footer.site');
   if(wf&&footEl&&'IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){wf.classList.toggle('away',en.isIntersecting)})},{rootMargin:'0px 0px -8px 0px'}).observe(footEl)}
-  var tt=document.getElementById('to-top');tt.style.display='none';
-  window.addEventListener('scroll',function(){tt.style.display=window.scrollY>600?'block':'none'},{passive:true});
+  var tt=document.getElementById('to-top');
+  window.addEventListener('scroll',function(){tt.classList.toggle('show',window.scrollY>600)},{passive:true});
   tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
-  document.getElementById('news-form').addEventListener('submit',function(e){e.preventDefault();var em=this.querySelector('input').value;var n=ls(K.news,[]);n.push({email:em,at:Date.now()});sv(K.news,n);document.getElementById('news-msg').textContent='Thank you, you are on the list.';this.reset()});
+  document.getElementById('news-form').addEventListener('submit',function(e){e.preventDefault();var em=this.querySelector('input').value;var n=ls(K.news,[]);n.push({email:em,at:Date.now()});sv(K.news,n);document.getElementById('news-msg').textContent='Thank you, you are on the list.';var nb=this.querySelector('button');var nt=nb.textContent;nb.textContent='Joined';nb.disabled=true;setTimeout(function(){nb.textContent=nt;nb.disabled=false},1400);this.reset()});
  }
 }
 function cardHTML(p){
@@ -82,11 +88,11 @@ function cardHTML(p){
  '</div></article>';
 }
 function bindCards(root){
- root.querySelectorAll('[data-add]').forEach(function(b){b.addEventListener('click',function(){addToCart(b.getAttribute('data-add'),'M',1);b.textContent='Added to Cart';setTimeout(function(){b.textContent='Add to Cart'},1400)})});
+ root.querySelectorAll('[data-add]').forEach(function(b){b.addEventListener('click',function(){addToCart(b.getAttribute('data-add'),'M',1);b.textContent='Added to Cart';b.classList.add('added');setTimeout(function(){b.textContent='Add to Cart';b.classList.remove('added')},1400)})});
  root.querySelectorAll('[data-wish]').forEach(function(b){b.addEventListener('click',function(){toggleWish(b.getAttribute('data-wish'))})});
 }
-function toggleWish(id){var i=wish.indexOf(id);if(i>-1)wish.splice(i,1);else wish.push(id);sv(K.wish,wish);renderChrome();initPage();}
-function addToCart(id,size,qty){var ex=cart.find(function(i){return i.id===id&&i.size===size});if(ex)ex.qty+=qty;else cart.push({id:id,size:size,qty:qty});sv(K.cart,cart);renderChrome();}
+function toggleWish(id){var i=wish.indexOf(id);if(i>-1)wish.splice(i,1);else wish.push(id);sv(K.wish,wish);renderChrome();initPage();document.querySelectorAll('[data-wish="'+id+'"]').forEach(function(x){x.classList.add('pop')});var pw=document.getElementById('pd-wish');if(pw){pw.classList.remove('pop');void pw.offsetWidth;pw.classList.add('pop')}}
+function addToCart(id,size,qty){var ex=cart.find(function(i){return i.id===id&&i.size===size});if(ex)ex.qty+=qty;else cart.push({id:id,size:size,qty:qty});sv(K.cart,cart);renderChrome();popBadge();var p=prod(id);showToast('Added to cart: '+(p?p.name:'Jacket'));}
 function gridInto(el,list){if(!el)return;el.innerHTML=list.length?list.map(cardHTML).join(''):'<div class="empty"><h2>Nothing here yet</h2><p>No jackets match. Try another category or search.</p><a class="btn" href="shop.html">Browse All Jackets</a></div>';bindCards(el)}
 /* slider */
 var slideTimer=null;
@@ -157,7 +163,7 @@ function initProduct(){
  main.src=p.images[0];main.alt=p.name;
  var th=document.getElementById('pd-thumbs');
  th.innerHTML=p.images.map(function(im,i){return '<img src="'+im+'" alt="'+esc(p.name)+' view '+(i+1)+'" class="'+(i===0?'sel':'')+'" data-th="'+i+'">'}).join('');
- th.querySelectorAll('img').forEach(function(im){im.addEventListener('click',function(){main.src=p.images[+im.getAttribute('data-th')];th.querySelectorAll('img').forEach(function(x){x.classList.remove('sel')});im.classList.add('sel')})});
+ th.querySelectorAll('img').forEach(function(im){im.addEventListener('click',function(){var src=p.images[+im.getAttribute('data-th')];th.querySelectorAll('img').forEach(function(x){x.classList.remove('sel')});im.classList.add('sel');if(RM){main.src=src;return}main.style.opacity='0';setTimeout(function(){main.src=src;main.style.opacity='1'},180)})});
  document.getElementById('pd-cat').textContent=catName(p.category)+', '+p.material;
  document.getElementById('pd-name').textContent=p.name;
  document.getElementById('pd-sku').textContent='SKU: '+p.sku+' | Colour: '+p.color;
@@ -167,7 +173,7 @@ function initProduct(){
  var sizeSel=document.getElementById('pd-size');sizeSel.innerHTML=p.sizes.map(function(s){return '<option>'+s+'</option>'}).join('');
  var oos=p.stock==='Out of Stock';
  var add=document.getElementById('pd-add');if(oos){add.disabled=true;add.textContent='Out of Stock'}
- add.addEventListener('click',function(){addToCart(p.id,sizeSel.value,+document.getElementById('pd-qty').value||1);add.textContent='Added to Cart';setTimeout(function(){if(!oos)add.textContent='Add to Cart'},1400)});
+ add.addEventListener('click',function(){addToCart(p.id,sizeSel.value,+document.getElementById('pd-qty').value||1);add.textContent='Added to Cart';add.classList.add('added');setTimeout(function(){if(!oos)add.textContent='Add to Cart';add.classList.remove('added')},1400)});
  var w=document.getElementById('pd-wa');
  var msg='Hello NJ Rework Jacket, I am enquiring about '+p.name+' ('+p.sku+'), '+money(p.price)+'.';
  w.href=waLink(msg);
@@ -182,9 +188,11 @@ function cartRowsHTML(){
 }
 function cartTotal(){return cart.reduce(function(a,i){var p=prod(i.id);return a+(p?p.price*i.qty:0)},0)}
 function bindCartRows(root){
- root.querySelectorAll('[data-inc]').forEach(function(b){b.addEventListener('click',function(){cart[+b.getAttribute('data-inc')].qty++;sv(K.cart,cart);initPage()})});
- root.querySelectorAll('[data-dec]').forEach(function(b){b.addEventListener('click',function(){var ix=+b.getAttribute('data-dec');cart[ix].qty--;if(cart[ix].qty<1)cart.splice(ix,1);sv(K.cart,cart);initPage()})});
- root.querySelectorAll('[data-rem]').forEach(function(b){b.addEventListener('click',function(){cart.splice(+b.getAttribute('data-rem'),1);sv(K.cart,cart);initPage()})});
+ function refresh(ix){initPage();var inc=document.querySelector('[data-inc="'+ix+'"]');if(inc){var td=inc.closest('td');if(td)td.classList.add('flash')}var tot=document.querySelector('.summary .total');if(tot)tot.classList.add('flash')}
+ function removeRow(b,ix){var tr=b.closest('tr');if(tr&&!RM){tr.classList.add('row-out');setTimeout(function(){cart.splice(ix,1);sv(K.cart,cart);initPage()},240)}else{cart.splice(ix,1);sv(K.cart,cart);initPage()}}
+ root.querySelectorAll('[data-inc]').forEach(function(b){b.addEventListener('click',function(){var ix=+b.getAttribute('data-inc');cart[ix].qty++;sv(K.cart,cart);refresh(ix)})});
+ root.querySelectorAll('[data-dec]').forEach(function(b){b.addEventListener('click',function(){var ix=+b.getAttribute('data-dec');if(cart[ix].qty<=1){removeRow(b,ix);return}cart[ix].qty--;sv(K.cart,cart);refresh(ix)})});
+ root.querySelectorAll('[data-rem]').forEach(function(b){b.addEventListener('click',function(){removeRow(b,+b.getAttribute('data-rem'))})});
 }
 function initCart(){
  var el=document.getElementById('cart-body');if(!el)return;
@@ -199,14 +207,17 @@ function initCheckout(){
  sum.innerHTML=cart.map(function(i){var p=prod(i.id);return '<div class="line"><span>'+esc(p.name)+' ('+i.size+') x '+i.qty+'</span><span>'+money(p.price*i.qty)+'</span></div>'}).join('')+'<div class="total"><span>Total</span><span>'+money(cartTotal())+'</span></div><p class="small" style="margin-top:8px">'+esc(settings.deliveryNote)+'</p>';
  var pays=document.getElementById('pay-options');var html='';
  if(settings.payments.cod.on)html+='<label class="pay-row"><input type="radio" name="pay" value="cod" checked><span><strong>Cash on Delivery</strong><p>'+esc(settings.payments.cod.note||'Pay in cash when your order arrives.')+'</p></span></label>';
- if(settings.payments.bank.on)html+='<label class="pay-row"><input type="radio" name="pay" value="bank"><span><strong>Bank Transfer</strong><p>Transfer to the bank details shown, then upload your receipt.</p></span></label><div class="bank-panel" id="bank-panel" style="display:none"><p class="small">Dummy placeholder details, replaceable by the store in Admin. These are not verified client banking details.</p><p style="margin-top:10px">Bank: '+esc(settings.bankName)+'<br>Account Title: '+esc(settings.accountTitle)+'<br>Account Number: <strong id="acc-num">'+esc(settings.accountNumber)+'</strong><br>IBAN: '+esc(settings.iban)+'</p><div class="copyrow" style="margin-top:12px"><button type="button" class="btn" id="copy-acc" style="min-height:48px;padding:10px 22px">Copy Account Number</button><span class="small" id="copy-msg"></span></div><label style="display:block;margin-top:18px;color:var(--muted)">Upload payment receipt<input type="file" id="receipt" accept="image/*,.pdf" style="margin-top:8px;color:var(--ink)"></label></div>';
+ if(settings.payments.bank.on)html+='<label class="pay-row"><input type="radio" name="pay" value="bank"><span><strong>Bank Transfer</strong><p>Transfer to the bank details shown, then upload your receipt.</p></span></label><div class="bank-panel" id="bank-panel"><p class="small">Dummy placeholder details, replaceable by the store in Admin. These are not verified client banking details.</p><p style="margin-top:10px">Bank: '+esc(settings.bankName)+'<br>Account Title: '+esc(settings.accountTitle)+'<br>Account Number: <strong id="acc-num">'+esc(settings.accountNumber)+'</strong><br>IBAN: '+esc(settings.iban)+'</p><div class="copyrow" style="margin-top:12px"><button type="button" class="btn" id="copy-acc" style="min-height:48px;padding:10px 22px">Copy Account Number</button><span class="small" id="copy-msg"></span></div><label style="display:block;margin-top:18px;color:var(--muted)">Upload payment receipt<input type="file" id="receipt" accept="image/*,.pdf" style="margin-top:8px;color:var(--ink)"><span class="receipt-name" id="receipt-name"></span></label></div>';
  if(settings.payments.whatsappOrder.on)html+='<label class="pay-row"><input type="radio" name="pay" value="wa"><span><strong>Order via WhatsApp</strong><p>We open WhatsApp with your full order written out, ready to send.</p></span></label>';
  pays.innerHTML=html||'<p class="muted">No payment option is switched on. Please contact us on WhatsApp.</p>';
- pays.querySelectorAll('input[name=pay]').forEach(function(r){r.addEventListener('change',function(){var bp=document.getElementById('bank-panel');if(bp)bp.style.display=(pays.querySelector('input[name=pay]:checked').value==='bank')?'block':'none'})});
+ pays.querySelectorAll('input[name=pay]').forEach(function(r){r.addEventListener('change',function(){var bp=document.getElementById('bank-panel');if(bp)bp.classList.toggle('show',pays.querySelector('input[name=pay]:checked').value==='bank')})});
  var cb=document.getElementById('copy-acc');
- if(cb)cb.addEventListener('click',function(){var t=settings.accountNumber;if(navigator.clipboard)navigator.clipboard.writeText(t);document.getElementById('copy-msg').textContent='Copied: '+t});
+ if(cb)cb.addEventListener('click',function(){var t=settings.accountNumber;if(navigator.clipboard)navigator.clipboard.writeText(t);var m=document.getElementById('copy-msg');m.textContent='Copied: '+t;m.classList.remove('show');void m.offsetWidth;m.classList.add('show');cb.textContent='Copied';setTimeout(function(){cb.textContent='Copy Account Number'},1400)});
+ var rf2=document.getElementById('receipt');
+ if(rf2)rf2.addEventListener('change',function(){var rn=document.getElementById('receipt-name');if(rn&&rf2.files&&rf2.files[0]){rn.textContent='Receipt attached: '+rf2.files[0].name;rn.classList.remove('show');void rn.offsetWidth;rn.classList.add('show')}});
  document.getElementById('co-form').addEventListener('submit',function(e){
   e.preventDefault();
+  var sb=this.querySelector('button[type=submit]');if(sb){sb.disabled=true;sb.textContent='Placing Your Order…'}
   var fd=new FormData(this);
   var pay=(pays.querySelector('input[name=pay]:checked')||{}).value||'cod';
   var num='NJ-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+Math.floor(1000+Math.random()*9000);
@@ -229,7 +240,7 @@ function initWishlist(){
  gridInto(el,list);
 }
 function initFaq(){
- document.querySelectorAll('.faq-item button').forEach(function(b){b.addEventListener('click',function(){b.parentElement.classList.toggle('open')})});
+ document.querySelectorAll('.faq-item button').forEach(function(b){b.setAttribute('aria-expanded','false');b.addEventListener('click',function(){var open=b.parentElement.classList.toggle('open');b.setAttribute('aria-expanded',open?'true':'false')})});
 }
 function initGallery(){
  var sel=document.getElementById('gal-cat'),grid=document.getElementById('gal-grid');if(!grid)return;
@@ -242,7 +253,7 @@ function initContact(){
  var f=document.getElementById('contact-form');if(!f)return;
  document.getElementById('c-wa').innerHTML='WhatsApp: <a href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener">'+esc(settings.whatsapp)+'</a>';
  document.getElementById('c-email').textContent='Email: '+(settings.email||'to be confirmed');
- f.addEventListener('submit',function(e){e.preventDefault();var fd=new FormData(f);var m=ls(K.msgs,[]);m.push({name:fd.get('name'),email:fd.get('email'),phone:fd.get('phone'),message:fd.get('message'),at:Date.now()});sv(K.msgs,m);document.getElementById('c-done').textContent='Thank you, your message is saved. We reply to confirm the details of your enquiry.';f.reset()});
+ f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]');var bt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Sending…'}var fd=new FormData(f);var m=ls(K.msgs,[]);m.push({name:fd.get('name'),email:fd.get('email'),phone:fd.get('phone'),message:fd.get('message'),at:Date.now()});sv(K.msgs,m);document.getElementById('c-done').textContent='Thank you, your message is saved. We reply to confirm the details of your enquiry.';f.reset();if(btn)setTimeout(function(){btn.disabled=false;btn.textContent=bt},900)});
 }
 function initPage(){
  var pg=document.body.getAttribute('data-page');
@@ -258,6 +269,6 @@ function initPage(){
  if(pg==='gallery')initGallery();
  if(pg==='contact')initContact();
 }
-window.NJD2={settings:settings,products:products,categories:categories,K:K,ls:ls,sv:sv,money:money};
+window.NJD2={settings:settings,products:products,categories:categories,K:K,ls:ls,sv:sv,money:money,toast:showToast};
 document.addEventListener('DOMContentLoaded',function(){renderChrome();initPage()});
 })();

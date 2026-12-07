@@ -265,6 +265,129 @@ footer.site a.fl:hover{color:var(--gold)}
   .pd{grid-template-columns:55% 1fr;gap:var(--s4)}
   .slide img{height:min(86vh,640px)}
 }
+/* ============ MOTION LAYER (Animations Pass, ?v=3) ============
+   Every animation explains a change or gives feedback. Transform/opacity
+   only (the header shrink and the expanding panels are the menu-specified
+   exceptions), 300ms or under except the 500ms hero crossfade. Content is
+   visible on arrival: entrance fades start from near-visible, never blank,
+   and nothing is gated behind scroll. The reduced-motion block at the end
+   of this file switches the whole layer off. */
+html{scroll-padding-top:92px}
+body{animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:.88}to{opacity:1}}
+@keyframes riseIn{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes imgIn{from{opacity:.2}to{opacity:1}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes badgePop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+@keyframes heartPop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes btnPulse{0%{transform:scale(1)}40%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes flashBg{from{background-color:rgba(201,162,39,.22)}to{background-color:transparent}}
+/* links and buttons: colour fades and press feedback */
+a{transition:color .25s ease}
+.btn,.tlink,.icon-btn,.qty-btn,.hero-nav button,.news-form button,.search-form button,.filters-toggle,.lightbox button{transition:background-color .25s ease,color .25s ease,opacity .25s ease,transform .15s ease}
+.btn:active,.qty-btn:active,.hero-nav button:active,.lightbox button:active{transform:scale(.97)}
+.icon-btn:active{transform:scale(.9)}
+.btn.added{animation:btnPulse .3s ease}
+.count-badge.pop{animation:badgePop .3s ease}
+.card .heart.pop{animation:heartPop .3s ease}
+#pd-wish.pop{animation:heartPop .3s ease}
+/* sticky header: shadow and shrink once the page scrolls */
+header.site{transition:box-shadow .3s ease}
+header.site.scrolled{box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.header-row{transition:min-height .3s ease}
+header.site.scrolled .header-row{min-height:62px}
+.brand img{transition:width .3s ease,height .3s ease}
+header.site.scrolled .brand img{width:44px;height:44px}
+/* search row: slides open under the header instead of snapping */
+.search-row{display:block;max-height:0;opacity:0;overflow:hidden;padding-top:0;padding-bottom:0;border-top:0;transition:max-height .3s ease,opacity .25s ease,padding .3s ease}
+.search-row.open{max-height:100px;opacity:1;padding-top:12px;padding-bottom:12px;border-top:1px solid var(--line)}
+/* drawer: panel slides in, scrim fades */
+.drawer{display:block;visibility:hidden;transition:visibility 0s linear .3s}
+.drawer.open{visibility:visible;transition-delay:0s}
+.drawer .scrim{opacity:0;transition:opacity .3s ease}
+.drawer.open .scrim{opacity:1}
+.drawer .panel{transform:translateX(-104%);transition:transform .3s ease}
+.drawer.open .panel{transform:translateX(0)}
+/* hero slider: stacked crossfade, caption fade-rise, animated indicators */
+.hero{height:min(78vh,640px)}
+.slide{display:block;position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s linear .5s}
+.slide.active{opacity:1;visibility:visible;z-index:1;transition-delay:0s,0s}
+.slide img{height:100%}
+.slide .caption{opacity:0;transform:translateY(16px);transition:opacity .45s ease .12s,transform .45s ease .12s}
+.slide.active .caption{opacity:1;transform:translateY(0)}
+.hero-dots span{transition:background-color .3s ease,transform .3s ease}
+.hero-dots button.on span{transform:scaleX(1.6);transform-origin:left center}
+/* product pictures: fade in on load, gentle zoom on desktop hover */
+.card .pic img,.split img,.cat-row img,.gal-grid figure img,.pd .thumbs img{animation:imgIn .3s ease}
+@media(hover:hover) and (min-width:901px){
+  .card .pic img{transition:transform .3s ease}
+  .card .pic a:hover img{transform:scale(1.05)}
+}
+.pd .thumbs img{transition:opacity .25s ease,box-shadow .25s ease}
+.pd .main-img{transition:opacity .18s ease}
+.cat-row .go{transition:transform .25s ease}
+.cat-row:hover .go{transform:translateX(5px)}
+/* cards and gallery figures settle in when a grid (re)renders: filter feedback */
+.card{animation:riseIn .28s ease both}
+.gal-grid figure{animation:riseIn .3s ease both}
+.card:nth-child(2),.gal-grid figure:nth-child(2){animation-delay:.05s}
+.card:nth-child(3),.gal-grid figure:nth-child(3){animation-delay:.1s}
+.card:nth-child(4),.gal-grid figure:nth-child(4){animation-delay:.15s}
+.card:nth-child(5),.gal-grid figure:nth-child(5){animation-delay:.2s}
+.card:nth-child(6),.gal-grid figure:nth-child(6){animation-delay:.25s}
+/* FAQ accordion: smooth expand, the + rotates into a close mark */
+.faq-item .ans{display:block;max-height:0;overflow:hidden;opacity:0;padding-bottom:0;transition:max-height .3s ease,opacity .25s ease,padding .3s ease}
+.faq-item.open .ans{max-height:360px;opacity:1;padding-bottom:20px}
+.faq-item button span{display:inline-block;transition:transform .3s ease}
+.faq-item.open button span{transform:rotate(45deg)}
+/* gallery lightbox: fade in, picture settles from a slight zoom */
+.lightbox{display:flex;opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s linear .3s}
+.lightbox.open{opacity:1;visibility:visible;transition-delay:0s,0s}
+.lightbox img{transform:scale(.96);transition:transform .3s ease}
+.lightbox.open img{transform:scale(1)}
+/* checkout payments: selected row tints, bank panel expands, copy and receipt feedback */
+.pay-row{transition:background-color .25s ease}
+.pay-row:has(>input:checked){background:rgba(201,162,39,.08)}
+.bank-panel{max-height:0;opacity:0;overflow:hidden;padding:0 22px;margin:0 0 0 34px;transition:max-height .3s ease,opacity .25s ease,padding .3s ease,margin .3s ease}
+.bank-panel.show{max-height:680px;opacity:1;padding:22px;margin:8px 0 8px 34px}
+#copy-msg{opacity:0}
+#copy-msg.show{animation:fadeIn .3s ease forwards}
+.receipt-name{display:block;margin-top:8px;color:var(--gold);font-size:14px;opacity:0}
+.receipt-name.show{animation:fadeIn .3s ease forwards}
+/* forms: focus ring fades in */
+form.f input,form.f textarea,form.f select,.search-form input,.news-form input,.pd select,.pd input[type=number],.filters select,.toolbar select,.admin-sec input,.admin-sec select,#gal-cat{transition:border-color .25s ease,box-shadow .25s ease}
+form.f input:focus,form.f textarea:focus,form.f select:focus,.search-form input:focus,.news-form input:focus,.pd select:focus,.pd input[type=number]:focus,.filters select:focus,.toolbar select:focus,.admin-sec input:focus,.admin-sec select:focus,#gal-cat:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.16);outline:none}
+/* cart: rows fade out on remove, changed figures flash once */
+#cart-body tr{transition:opacity .25s ease,transform .25s ease}
+#cart-body tr.row-out{opacity:0;transform:translateX(14px)}
+.flash{animation:flashBg .3s ease}
+/* back to top: fades and rises in once the page is scrolled */
+.to-top{opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s,background-color .25s ease}
+.to-top.show{opacity:1;visibility:visible;transform:translateY(0);transition-delay:0s,0s,0s,0s}
+/* admin: sections settle in staggered, payment switches are real sliding toggles, saves toast */
+.admin-sec{animation:riseIn .3s ease both}
+.admin-grid .admin-sec:nth-child(2){animation-delay:.05s}
+.admin-grid .admin-sec:nth-child(3){animation-delay:.1s}
+.admin-grid .admin-sec:nth-child(4){animation-delay:.15s}
+.admin-grid .admin-sec:nth-child(5){animation-delay:.2s}
+.admin-grid .admin-sec:nth-child(6){animation-delay:.25s}
+.switch input{appearance:none;-webkit-appearance:none;width:42px;height:24px;min-height:0;padding:0;border-radius:12px;background:var(--surface2);border:1px solid var(--line);position:relative;cursor:pointer;flex:none;transition:background-color .25s ease}
+.switch input::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .25s ease,background-color .25s ease}
+.switch input:checked{background:var(--gold)}
+.switch input:checked::after{transform:translateX(18px);background:var(--gold-ink)}
+.switch{transition:color .25s ease}
+/* toast: one shared confirmation for add-to-cart and admin saves */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);opacity:0;background:var(--surface2);color:var(--ink);border:1px solid var(--gold);padding:13px 22px;font-size:15px;z-index:120;pointer-events:none;max-width:88vw;text-align:center;transition:opacity .25s ease,transform .25s ease}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:640px){
+  .hero{height:70vh}
+  /* shop filters: the collapsed panel expands smoothly instead of snapping */
+  .filters-body{display:block;max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease,opacity .25s ease}
+  .filters-body.open{max-height:820px;opacity:1}
+}
+@media(min-width:641px) and (max-width:900px){
+  .hero{height:min(86vh,640px)}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

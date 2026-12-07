@@ -6,7 +6,7 @@
 <title>Admin: NJ Rework Jacket, Design 2</title>
 <meta name="description" content="Store settings for NJ Rework Jacket: products, prices, WhatsApp and payment options.">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=2">
+<link rel="stylesheet" href="assets/style.css?v=3">
 </head>
 <body data-page="admin">
 <div id="site-header"></div>
@@ -63,8 +63,8 @@
 </div>
 </div></main>
 <div id="site-footer"></div>
-<script src="assets/data.js?v=2"></script>
-<script src="assets/app.js?v=2"></script>
+<script src="assets/data.js?v=3"></script>
+<script src="assets/app.js?v=3"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  var N=window.NJD2,K=N.K,ls=N.ls,sv=N.sv,S=N.settings,P=N.products;
@@ -85,16 +85,16 @@ document.addEventListener('DOMContentLoaded',function(){
   var orders=ls(K.orders,[]);
   document.getElementById('orders-list').innerHTML=orders.length?orders.map(function(o,ix){
    return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+o.number+'</strong> | '+o.name+' | '+o.city+' | '+o.payment+' | '+N.money(o.total)+(o.receipt?' | Receipt: '+o.receipt:'')+'<br><label class="small">Status <select data-ostatus="'+ix+'"><option'+(o.status==='New'?' selected':'')+'>New</option><option'+(o.status==='Confirmed'?' selected':'')+'>Confirmed</option><option'+(o.status==='Delivered'?' selected':'')+'>Delivered</option><option'+(o.status==='Cancelled'?' selected':'')+'>Cancelled</option></select></label></div>'}).join(''):'<p class="muted">No orders yet on this device.</p>';
-  document.querySelectorAll('[data-ostatus]').forEach(function(sel){sel.addEventListener('change',function(){var o2=ls(K.orders,[]);o2[+sel.getAttribute('data-ostatus')].status=sel.value;sv(K.orders,o2)})});
+  document.querySelectorAll('[data-ostatus]').forEach(function(sel){sel.addEventListener('change',function(){var o2=ls(K.orders,[]);o2[+sel.getAttribute('data-ostatus')].status=sel.value;sv(K.orders,o2);if(N.toast)N.toast('Order status updated')})});
   var msgs=ls(K.msgs,[]),news=ls(K.news,[]);
   document.getElementById('msgs-list').innerHTML=(msgs.length?msgs.map(function(m){return '<p class="muted" style="padding:8px 0;border-bottom:1px solid var(--line)"><strong style="color:var(--ink)">'+m.name+'</strong> ('+m.email+'): '+m.message+'</p>'}).join(''):'<p class="muted">No contact messages yet.</p>')+(news.length?'<p class="muted" style="margin-top:14px">Newsletter: '+news.map(function(n){return n.email}).join(', ')+'</p>':'');
  }
  fill();
  function saveSettings(extra){var s=Object.assign({},S,extra||{});sv(K.set,s)}
- document.getElementById('set-form').addEventListener('submit',function(e){e.preventDefault();S.whatsapp=document.getElementById('s-whatsapp').value;S.email=document.getElementById('s-email').value;S.announcement=document.getElementById('s-announcement').value;S.deliveryNote=document.getElementById('s-delivery').value;saveSettings();document.getElementById('set-msg').textContent='Saved. Reload the storefront to see the change.'});
- document.getElementById('bank-form').addEventListener('submit',function(e){e.preventDefault();S.bankName=document.getElementById('b-name').value;S.accountTitle=document.getElementById('b-title').value;S.accountNumber=document.getElementById('b-num').value;S.iban=document.getElementById('b-iban').value;saveSettings();document.getElementById('bank-msg').textContent='Saved.'});
- ['pay-cod','pay-bank','pay-wa'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){S.payments.cod.on=document.getElementById('pay-cod').checked;S.payments.bank.on=document.getElementById('pay-bank').checked;S.payments.whatsappOrder.on=document.getElementById('pay-wa').checked;saveSettings()})});
- document.getElementById('prod-save').addEventListener('click',function(){document.querySelectorAll('[data-price]').forEach(function(inp){P[+inp.getAttribute('data-price')].price=+inp.value||0});document.querySelectorAll('[data-stock]').forEach(function(sel){P[+sel.getAttribute('data-stock')].stock=sel.value});sv(K.prod,P);document.getElementById('prod-msg').textContent='Saved. Reload the shop to see the new prices.'});
+ document.getElementById('set-form').addEventListener('submit',function(e){e.preventDefault();S.whatsapp=document.getElementById('s-whatsapp').value;S.email=document.getElementById('s-email').value;S.announcement=document.getElementById('s-announcement').value;S.deliveryNote=document.getElementById('s-delivery').value;saveSettings();document.getElementById('set-msg').textContent='Saved. Reload the storefront to see the change.';if(N.toast)N.toast('Settings saved')});
+ document.getElementById('bank-form').addEventListener('submit',function(e){e.preventDefault();S.bankName=document.getElementById('b-name').value;S.accountTitle=document.getElementById('b-title').value;S.accountNumber=document.getElementById('b-num').value;S.iban=document.getElementById('b-iban').value;saveSettings();document.getElementById('bank-msg').textContent='Saved.';if(N.toast)N.toast('Payment settings saved')});
+ ['pay-cod','pay-bank','pay-wa'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){S.payments.cod.on=document.getElementById('pay-cod').checked;S.payments.bank.on=document.getElementById('pay-bank').checked;S.payments.whatsappOrder.on=document.getElementById('pay-wa').checked;saveSettings();if(N.toast)N.toast('Payment options saved')})});
+ document.getElementById('prod-save').addEventListener('click',function(){document.querySelectorAll('[data-price]').forEach(function(inp){P[+inp.getAttribute('data-price')].price=+inp.value||0});document.querySelectorAll('[data-stock]').forEach(function(sel){P[+sel.getAttribute('data-stock')].stock=sel.value});sv(K.prod,P);document.getElementById('prod-msg').textContent='Saved. Reload the shop to see the new prices.';if(N.toast)N.toast('Product changes saved')});
  document.getElementById('reset-btn').addEventListener('click',function(){Object.keys(K).forEach(function(k){localStorage.removeItem(K[k])});location.reload()});
 });
 </script>
