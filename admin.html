@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin: NJ Rework Jacket, Design 2</title>
+<meta name="description" content="Store settings for NJ Rework Jacket: products, prices, WhatsApp and payment options.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="admin">
+<div id="site-header"></div>
+<main><div class="wrap">
+<div class="page-head"><h1>Store Admin</h1><p>Design 2 settings page. Changes save on this device and show on the storefront straight away. This page is not linked in the public menu; it opens by its direct address only.</p></div>
+<div class="admin-grid" style="padding-bottom:64px">
+
+<div class="admin-sec"><h2>Site Settings</h2>
+<form class="f" id="set-form" style="margin-top:16px">
+<label>WhatsApp number (the one single setting every WhatsApp button uses)</label>
+<input name="whatsapp" id="s-whatsapp">
+<label>Email (leave empty to show "to be confirmed")</label>
+<input name="email" id="s-email">
+<label>Announcement bar line</label>
+<input name="announcement" id="s-announcement">
+<label>Delivery note shown at cart and checkout</label>
+<input name="deliveryNote" id="s-delivery">
+<button class="btn" type="submit">Save Settings</button>
+<p class="small" id="set-msg" style="margin-top:10px"></p>
+</form></div>
+
+<div class="admin-sec"><h2>Payment Options</h2>
+<p class="muted" style="margin:10px 0">Switch each option on or off. Off options disappear from checkout and from the footer payment note.</p>
+<label class="switch"><input type="checkbox" id="pay-cod"> Cash on Delivery</label><br>
+<label class="switch"><input type="checkbox" id="pay-bank"> Bank Transfer</label><br>
+<label class="switch"><input type="checkbox" id="pay-wa"> Order via WhatsApp</label>
+<h3 style="margin:20px 0 10px">Bank Transfer details (dummy placeholders, replace with the real account)</h3>
+<form class="f" id="bank-form">
+<label>Bank name</label><input name="bankName" id="b-name">
+<label>Account title</label><input name="accountTitle" id="b-title">
+<label>Account number</label><input name="accountNumber" id="b-num">
+<label>IBAN</label><input name="iban" id="b-iban">
+<button class="btn" type="submit">Save Payment Settings</button>
+<p class="small" id="bank-msg" style="margin-top:10px"></p>
+</form></div>
+
+<div class="admin-sec"><h2>Products and Prices</h2>
+<p class="muted" style="margin:10px 0">Edit a price or stock state, then save. The shop, home and product pages update on their next load.</p>
+<div class="tbl-wrap"><table><thead><tr><th>SKU</th><th>Product</th><th>Price (PKR)</th><th>Stock</th></tr></thead><tbody id="prod-rows"></tbody></table></div>
+<button class="btn" id="prod-save" style="margin-top:18px">Save Product Changes</button>
+<p class="small" id="prod-msg" style="margin-top:10px"></p></div>
+
+<div class="admin-sec"><h2>Orders</h2>
+<div id="orders-list" style="margin-top:12px"></div></div>
+
+<div class="admin-sec"><h2>Messages and Newsletter</h2>
+<div id="msgs-list" style="margin-top:12px"></div></div>
+
+<div class="admin-sec"><h2>Reset</h2>
+<p class="muted" style="margin:10px 0 16px">Restore the starting catalogue, settings and payment options to their defaults on this device.</p>
+<button class="btn" id="reset-btn" type="button">Reset to Defaults</button></div>
+
+</div>
+</div></main>
+<div id="site-footer"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ var N=window.NJD2,K=N.K,ls=N.ls,sv=N.sv,S=N.settings,P=N.products;
+ function fill(){
+  document.getElementById('s-whatsapp').value=S.whatsapp||'';
+  document.getElementById('s-email').value=S.email||'';
+  document.getElementById('s-announcement').value=S.announcement||'';
+  document.getElementById('s-delivery').value=S.deliveryNote||'';
+  document.getElementById('pay-cod').checked=!!S.payments.cod.on;
+  document.getElementById('pay-bank').checked=!!S.payments.bank.on;
+  document.getElementById('pay-wa').checked=!!S.payments.whatsappOrder.on;
+  document.getElementById('b-name').value=S.bankName||'';
+  document.getElementById('b-title').value=S.accountTitle||'';
+  document.getElementById('b-num').value=S.accountNumber||'';
+  document.getElementById('b-iban').value=S.iban||'';
+  document.getElementById('prod-rows').innerHTML=P.map(function(p,i){
+   return '<tr><td>'+p.sku+'</td><td>'+p.name+'</td><td><input type="number" min="0" value="'+p.price+'" data-price="'+i+'" style="width:120px"></td><td><select data-stock="'+i+'"><option'+(p.stock==='In Stock'?' selected':'')+'>In Stock</option><option'+(p.stock==='Low Stock'?' selected':'')+'>Low Stock</option><option'+(p.stock==='Out of Stock'?' selected':'')+'>Out of Stock</option></select></td></tr>'}).join('');
+  var orders=ls(K.orders,[]);
+  document.getElementById('orders-list').innerHTML=orders.length?orders.map(function(o,ix){
+   return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><strong>'+o.number+'</strong> | '+o.name+' | '+o.city+' | '+o.payment+' | '+N.money(o.total)+(o.receipt?' | Receipt: '+o.receipt:'')+'<br><label class="small">Status <select data-ostatus="'+ix+'"><option'+(o.status==='New'?' selected':'')+'>New</option><option'+(o.status==='Confirmed'?' selected':'')+'>Confirmed</option><option'+(o.status==='Delivered'?' selected':'')+'>Delivered</option><option'+(o.status==='Cancelled'?' selected':'')+'>Cancelled</option></select></label></div>'}).join(''):'<p class="muted">No orders yet on this device.</p>';
+  document.querySelectorAll('[data-ostatus]').forEach(function(sel){sel.addEventListener('change',function(){var o2=ls(K.orders,[]);o2[+sel.getAttribute('data-ostatus')].status=sel.value;sv(K.orders,o2)})});
+  var msgs=ls(K.msgs,[]),news=ls(K.news,[]);
+  document.getElementById('msgs-list').innerHTML=(msgs.length?msgs.map(function(m){return '<p class="muted" style="padding:8px 0;border-bottom:1px solid var(--line)"><strong style="color:var(--ink)">'+m.name+'</strong> ('+m.email+'): '+m.message+'</p>'}).join(''):'<p class="muted">No contact messages yet.</p>')+(news.length?'<p class="muted" style="margin-top:14px">Newsletter: '+news.map(function(n){return n.email}).join(', ')+'</p>':'');
+ }
+ fill();
+ function saveSettings(extra){var s=Object.assign({},S,extra||{});sv(K.set,s)}
+ document.getElementById('set-form').addEventListener('submit',function(e){e.preventDefault();S.whatsapp=document.getElementById('s-whatsapp').value;S.email=document.getElementById('s-email').value;S.announcement=document.getElementById('s-announcement').value;S.deliveryNote=document.getElementById('s-delivery').value;saveSettings();document.getElementById('set-msg').textContent='Saved. Reload the storefront to see the change.'});
+ document.getElementById('bank-form').addEventListener('submit',function(e){e.preventDefault();S.bankName=document.getElementById('b-name').value;S.accountTitle=document.getElementById('b-title').value;S.accountNumber=document.getElementById('b-num').value;S.iban=document.getElementById('b-iban').value;saveSettings();document.getElementById('bank-msg').textContent='Saved.'});
+ ['pay-cod','pay-bank','pay-wa'].forEach(function(id){document.getElementById(id).addEventListener('change',function(){S.payments.cod.on=document.getElementById('pay-cod').checked;S.payments.bank.on=document.getElementById('pay-bank').checked;S.payments.whatsappOrder.on=document.getElementById('pay-wa').checked;saveSettings()})});
+ document.getElementById('prod-save').addEventListener('click',function(){document.querySelectorAll('[data-price]').forEach(function(inp){P[+inp.getAttribute('data-price')].price=+inp.value||0});document.querySelectorAll('[data-stock]').forEach(function(sel){P[+sel.getAttribute('data-stock')].stock=sel.value});sv(K.prod,P);document.getElementById('prod-msg').textContent='Saved. Reload the shop to see the new prices.'});
+ document.getElementById('reset-btn').addEventListener('click',function(){Object.keys(K).forEach(function(k){localStorage.removeItem(K[k])});location.reload()});
+});
+</script>
+</body>
+</html>

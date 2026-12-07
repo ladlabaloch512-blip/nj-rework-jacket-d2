@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery: NJ Rework Jacket</title>
+<meta name="description" content="Jackets and fabric details from the NJ Rework Jacket catalogue, grouped by category.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="gallery">
+<div id="site-header"></div>
+<main><div class="wrap">
+<div class="page-head"><div class="crumb"><a href="index.html">Home</a> / Gallery</div>
+<h1>Gallery</h1><p>The jackets and the details: fabrics, stitching and zips, grouped by category. Tap any picture to see it larger.</p></div>
+<label class="small" for="gal-cat">Category</label>
+<select id="gal-cat" style="background:var(--surface);color:var(--ink);border:1px solid var(--line);padding:12px;min-height:48px;margin:8px 0 26px;font-size:15px">
+<option value="">All Categories</option><option value="rework-jackets">Rework Jackets</option><option value="workwear-jackets">Workwear Jackets</option><option value="leather-jackets">Leather Jackets</option><option value="denim-jackets">Denim Jackets</option><option value="bomber-jackets">Bomber Jackets</option><option value="winter-polyester-jackets">Winter &amp; Polyester Jackets</option></select>
+<div class="gal-grid" id="gal-grid" style="padding-bottom:64px"></div>
+</div></main>
+<div class="lightbox" id="lightbox"><img src="" alt="Gallery picture, enlarged"><p class="muted" style="margin-top:12px"></p><button type="button">Close</button></div>
+<div id="site-footer"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

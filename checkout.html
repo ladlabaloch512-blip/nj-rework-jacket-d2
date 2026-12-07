@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout: NJ Rework Jacket</title>
+<meta name="description" content="Check out with Cash on Delivery, Bank Transfer or Order via WhatsApp at NJ Rework Jacket.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="checkout">
+<div id="site-header"></div>
+<main><div class="wrap">
+<div class="page-head"><div class="crumb"><a href="index.html">Home</a> / <a href="cart.html">Cart</a> / Checkout</div>
+<h1>Checkout</h1><p>Your details, then one of the three payment options. We reply to confirm your order before anything is finalised.</p></div>
+<div id="co-body" style="padding-bottom:64px">
+<div class="checkout-grid">
+<form class="f" id="co-form">
+<label for="co-name">Full name</label><input id="co-name" name="name" required autocomplete="name">
+<label for="co-phone">Phone or WhatsApp number</label><input id="co-phone" name="phone" required autocomplete="tel">
+<label for="co-city">City</label><input id="co-city" name="city" required>
+<label for="co-address">Full address</label><textarea id="co-address" name="address" rows="3" required></textarea>
+<label for="co-note">Note for your order (optional)</label><textarea id="co-note" name="note" rows="2"></textarea>
+<h2 style="margin:10px 0 4px">Payment</h2>
+<div class="pay-rows" id="pay-options"></div>
+<button class="btn" type="submit" style="width:100%;margin-top:22px">Place Order</button>
+</form>
+<div class="summary" id="co-summary"></div>
+</div>
+</div>
+</div></main>
+<div id="site-footer"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

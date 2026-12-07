@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wholesale and Bulk Orders: NJ Rework Jacket</title>
+<meta name="description" content="How wholesale ordering works at NJ Rework Jacket: browse, add to cart, check out, we confirm.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="wholesale">
+<div id="site-header"></div>
+<main><div class="wrap">
+<div class="page-head"><div class="crumb"><a href="index.html">Home</a> / Wholesale</div>
+<h1>Wholesale and Bulk Orders</h1>
+<p>NJ Rework Jacket is a wholesale supplier. Ordering in bulk runs through the same cart as any order, in larger quantities.</p></div>
+<div class="split" style="padding-bottom:48px">
+<img src="assets/img/hero4.jpg" alt="Jackets prepared for a wholesale order">
+<div class="txt prose">
+<h2 style="margin-top:0">How it works</h2>
+<p>First, browse the catalogue and open the jackets you need. On each product page, choose sizes and quantities and add them to the cart.</p>
+<p>Second, check out with the option that suits you: Cash on Delivery, Bank Transfer, or Order via WhatsApp, which opens WhatsApp with your full order written out.</p>
+<p>Third, we reply to confirm the details of your order. Wholesale terms such as quantities, delivery arrangements and payment scheduling are confirmed in that reply. Nothing is charged or finalised until those details are confirmed with you.</p>
+<p><a class="btn" href="shop.html">Start a Wholesale Order</a></p>
+</div></div>
+<section style="padding-top:0"><h2>The Six Ranges</h2>
+<div class="cat-list" id="cat-list"></div></section>
+</div></main>
+<div id="site-footer"></div>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+<script>document.addEventListener('DOMContentLoaded',function(){var cl=document.getElementById('cat-list');var cats=window.NJD2.categories;cl.innerHTML=cats.map(function(c){return '<a class="cat-row" href="category.html?cat='+c.id+'"><img src="'+c.image+'" alt="'+c.name+'"><span><h3>'+c.name+'</h3><p>'+c.description+'</p></span><span class="go" aria-hidden="true">&#8594;</span></a>'}).join('')});</script>
+</body>
+</html>
