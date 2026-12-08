@@ -23,7 +23,7 @@ var ICON={
  menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>',
  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.3.8-1.7 1.6-2.4 1.6-.6.1-1.4.2-4.7-1-4-1.6-6.5-5.6-6.7-5.9-.2-.3-1.6-2.1-1.6-4s.9-2.8 1.3-3.2c.3-.4.7-.5 1-.5h.7c.2 0 .5 0 .8.7l1 2.4c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.1.3.7 1.2 1.6 1.9 1.1.9 2 1.2 2.3 1.3.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2.3 1.1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2z"/></svg>'};
 function cartCount(){return cart.reduce(function(a,i){return a+i.qty},0)}
-var RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var RM=false; /* reduced-motion gate removed on Snow's order: animations run on every device */
 var toastTimer=null;
 function showToast(msg){var t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2400)}
 function popBadge(){var b=document.getElementById('cart-badge');if(b){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
@@ -107,8 +107,7 @@ function initSlider(){
  if(prev)prev.addEventListener('click',function(){show(idx-1);restart()});
  if(next)next.addEventListener('click',function(){show(idx+1);restart()});
  dots.forEach(function(d,i){d.addEventListener('click',function(){show(i);restart()})});
- var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
- function restart(){if(slideTimer)clearInterval(slideTimer);if(!reduced)slideTimer=setInterval(function(){show(idx+1)},6000)}
+ function restart(){if(slideTimer)clearInterval(slideTimer);slideTimer=setInterval(function(){show(idx+1)},6000)}
  restart();
 }
 /* page inits */
@@ -275,7 +274,7 @@ function initPage(){
 window.NJD2={settings:settings,products:products,categories:categories,K:K,ls:ls,sv:sv,money:money,toast:showToast};
 document.addEventListener('DOMContentLoaded',function(){renderChrome();initPage();
  /* Round 2: section entrances. Progressive enhancement only - without this
-    observer (or under reduced motion) every section is simply visible. */
+    observer every section is simply visible. */
  if(!RM&&'IntersectionObserver' in window){
   var secs=document.querySelectorAll('main section');
   if(secs.length){

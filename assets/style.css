@@ -270,8 +270,8 @@ footer.site a.fl:hover{color:var(--gold)}
    only (the header shrink and the expanding panels are the menu-specified
    exceptions), 300ms or under except the 500ms hero crossfade. Content is
    visible on arrival: entrance fades start from near-visible, never blank,
-   and nothing is gated behind scroll. The reduced-motion block at the end
-   of this file switches the whole layer off. */
+   and nothing is gated behind scroll. Animations run on every device:
+   the reduced-motion gate was removed on Snow's order (?v=5). */
 html{scroll-padding-top:92px}
 body{animation:pageIn .25s ease}
 @keyframes pageIn{from{opacity:.88}to{opacity:1}}
@@ -392,9 +392,9 @@ form.f input:focus,form.f textarea:focus,form.f select:focus,.search-form input:
    Snow's Round 2 order: animate every remaining spot that can take motion.
    Same hard lines: transform/opacity only, 300ms cap (hero crossfade 500ms,
    Ken Burns drift 6s as specified), no bounce/elastic, content never hidden -
-   entrances are progressive enhancement: fully visible without JS and under
-   reduced motion; with motion they start from opacity .85 and a small rise.
-   The reduced-motion block at the end of this file switches it all off. */
+   entrances are progressive enhancement: fully visible without JS; with
+   motion they start from opacity .85 and a small rise. Animations run on
+   every device: the reduced-motion gate was removed on Snow's order (?v=5). */
 @keyframes softIn{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeOnly{from{opacity:.85}to{opacity:1}}
 @keyframes kenBurns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1.5%)}}
@@ -475,6 +475,4 @@ select:hover{border-color:rgba(201,162,39,.55)}
 .drawer a.dlink{transition:color .25s ease,transform .25s ease,background-color .25s ease}
 .drawer a.dlink:hover{transform:translateX(4px);background-color:rgba(201,162,39,.06)}
 .pd .thumbs img:hover{opacity:.85}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
-}
+
