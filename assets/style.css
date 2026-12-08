@@ -388,6 +388,93 @@ form.f input:focus,form.f textarea:focus,form.f select:focus,.search-form input:
 @media(min-width:641px) and (max-width:900px){
   .hero{height:min(86vh,640px)}
 }
+/* ============ MOTION LAYER ROUND 2 (?v=4): MAXIMUM COVERAGE ============
+   Snow's Round 2 order: animate every remaining spot that can take motion.
+   Same hard lines: transform/opacity only, 300ms cap (hero crossfade 500ms,
+   Ken Burns drift 6s as specified), no bounce/elastic, content never hidden -
+   entrances are progressive enhancement: fully visible without JS and under
+   reduced motion; with motion they start from opacity .85 and a small rise.
+   The reduced-motion block at the end of this file switches it all off. */
+@keyframes softIn{from{opacity:.85;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeOnly{from{opacity:.85}to{opacity:1}}
+@keyframes kenBurns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.07) translate(-1%,-1.5%)}}
+/* 1. section entrances: fade-rise once in view (JS adds .rv + .inview; no JS = fully visible) */
+.rv main section{opacity:.85;transform:translateY(10px);transition:opacity .3s ease,transform .3s ease}
+.rv main section.inview{opacity:1;transform:translateY(0)}
+.rv .cat-row,.rv .quality .band div{opacity:.85;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease}
+.rv section.inview .cat-row,.rv section.inview .quality .band div{opacity:1;transform:translateY(0)}
+.rv section.inview .cat-row:nth-child(2),.rv section.inview .quality .band div:nth-child(2){transition-delay:.04s}
+.rv section.inview .cat-row:nth-child(3),.rv section.inview .quality .band div:nth-child(3){transition-delay:.08s}
+.rv section.inview .cat-row:nth-child(4),.rv section.inview .quality .band div:nth-child(4){transition-delay:.12s}
+.rv section.inview .cat-row:nth-child(5),.rv section.inview .quality .band div:nth-child(5){transition-delay:.16s}
+.rv section.inview .cat-row:nth-child(6),.rv section.inview .quality .band div:nth-child(6){transition-delay:.2s}
+/* page heads, notices and empty states settle in softly instead of snapping */
+.page-head{animation:softIn .3s ease}
+.empty,.notice{animation:softIn .3s ease}
+/* 2. category rows: picture zoom on hover (frame clips the zoom) */
+.cat-pic{display:block;overflow:hidden}
+.cat-row img{transition:transform .3s ease}
+@media(hover:hover){.cat-row:hover img{transform:scale(1.06)}}
+/* 3. primary CTAs: shine sweep on hover + text-link nudge */
+.btn{position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-220%) skewX(-18deg);transition:transform .3s ease;pointer-events:none}
+@media(hover:hover){.btn:hover::after{transform:translateX(320%) skewX(-18deg)}}
+.tlink{transition:color .25s ease,transform .25s ease}
+.tlink:hover{transform:translateX(3px)}
+/* 4. nav underline grow (hover + current page) and logo hover */
+nav.main a{position:relative}
+nav.main a::after{content:'';position:absolute;left:2px;right:2px;bottom:4px;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform .25s ease}
+nav.main a:hover::after,nav.main a.cur::after{transform:scaleX(1)}
+.brand .bname{transition:color .25s ease}
+.brand:hover .bname{color:var(--gold)}
+.brand img{transition:width .3s ease,height .3s ease,transform .3s ease}
+.brand:hover img{transform:scale(1.06)}
+/* 5. hero Ken Burns: slow drift on the active slide only */
+.slide.active img{animation:kenBurns 6s ease-in-out infinite alternate}
+/* 6. gallery: caption reveal on hover, lightbox caption + button fade in after the picture */
+@media(hover:hover) and (min-width:901px){
+  .gal-grid figure{position:relative;overflow:hidden}
+  .gal-grid figure img{transition:transform .3s ease}
+  .gal-grid figure:hover img{transform:scale(1.05)}
+  .gal-grid figcaption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,rgba(5,4,2,.88),transparent);color:var(--ink);padding:30px 12px 10px;opacity:0;transform:translateY(6px);transition:opacity .3s ease,transform .3s ease}
+  .gal-grid figure:hover figcaption{opacity:1;transform:translateY(0)}
+}
+.lightbox p,.lightbox button{opacity:0;transform:translateY(6px);transition:opacity .3s ease .08s,transform .3s ease .08s,background-color .25s ease,color .25s ease}
+.lightbox.open p,.lightbox.open button{opacity:1;transform:translateY(0)}
+/* 7. footer link nudges, breadcrumb + foot-bar underline grow, table row hover */
+footer.site a.fl{transition:color .25s ease,transform .25s ease}
+footer.site a.fl:hover{transform:translateX(4px)}
+.crumb a,.foot-bar a{background-image:linear-gradient(currentColor,currentColor);background-size:0% 1px;background-repeat:no-repeat;background-position:left bottom;transition:background-size .25s ease,color .25s ease}
+.crumb a:hover,.foot-bar a:hover{background-size:100% 1px}
+tbody tr{transition:background-color .25s ease}
+tbody tr:hover{background-color:rgba(201,162,39,.05)}
+/* 8. admin: rendered lists and saved messages crossfade in */
+#orders-list>div,#msgs-list p{animation:softIn .3s ease both}
+#orders-list>div:nth-child(2),#msgs-list p:nth-child(2){animation-delay:.05s}
+#orders-list>div:nth-child(3),#msgs-list p:nth-child(3){animation-delay:.1s}
+#prod-rows tr{animation:fadeOnly .3s ease}
+#set-msg:not(:empty),#bank-msg:not(:empty),#prod-msg:not(:empty){animation:softIn .3s ease}
+/* 9. form controls: select hover, radio/checkbox press, filter label hover, message fades */
+select:hover{border-color:rgba(201,162,39,.55)}
+.pay-row input[type=radio],.filters input[type=checkbox]{transition:transform .15s ease}
+.pay-row input[type=radio]:active,.filters input[type=checkbox]:active{transform:scale(.85)}
+.filters label{transition:color .25s ease}
+.filters label:hover{color:var(--ink)}
+#c-done{opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
+#c-done.show{opacity:1;transform:translateY(0)}
+#news-msg{opacity:0;transform:translateY(4px);transition:opacity .3s ease,transform .3s ease}
+#news-msg.show{opacity:1;transform:translateY(0)}
+/* 10. checkout + cart summary lines settle in staggered; totals included */
+#co-summary .line,#co-summary .total,.summary .total{animation:softIn .3s ease both}
+#co-summary .line:nth-child(2){animation-delay:.05s}
+#co-summary .line:nth-child(3){animation-delay:.1s}
+#co-summary .line:nth-child(4){animation-delay:.15s}
+#co-summary .line:nth-child(5){animation-delay:.2s}
+#co-summary .line:nth-child(6){animation-delay:.25s}
+/* 12. drawer links slide on hover; product thumbs soften on hover */
+.drawer a.dlink{transition:color .25s ease,transform .25s ease,background-color .25s ease}
+.drawer a.dlink:hover{transform:translateX(4px);background-color:rgba(201,162,39,.06)}
+.pd .thumbs img:hover{opacity:.85}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }

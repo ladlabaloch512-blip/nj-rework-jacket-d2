@@ -57,6 +57,9 @@ function renderChrome(){
   document.getElementById('search-form').addEventListener('submit',function(e){e.preventDefault();var q=this.q.value.trim();location.href='shop.html'+(q?('?q='+encodeURIComponent(q)):'')});
   var hs=h.querySelector('header.site');
   window.addEventListener('scroll',function(){if(hs)hs.classList.toggle('scrolled',window.scrollY>8)},{passive:true});
+  var curPage=(location.pathname.split('/').pop()||'index.html');
+  var curDone=false;
+  h.querySelectorAll('nav.main a').forEach(function(a){if(!curDone&&a.getAttribute('href')===curPage){a.classList.add('cur');curDone=true}});
  }
  if(f){var pays=[];if(settings.payments.cod&&settings.payments.cod.on)pays.push('Cash on Delivery');if(settings.payments.bank&&settings.payments.bank.on)pays.push('Bank Transfer');if(settings.payments.whatsappOrder&&settings.payments.whatsappOrder.on)pays.push('Order via WhatsApp');
   f.innerHTML='<footer class="site"><div class="wrap"><div class="foot-main">'+
@@ -72,7 +75,7 @@ function renderChrome(){
   var tt=document.getElementById('to-top');
   window.addEventListener('scroll',function(){tt.classList.toggle('show',window.scrollY>600)},{passive:true});
   tt.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
-  document.getElementById('news-form').addEventListener('submit',function(e){e.preventDefault();var em=this.querySelector('input').value;var n=ls(K.news,[]);n.push({email:em,at:Date.now()});sv(K.news,n);document.getElementById('news-msg').textContent='Thank you, you are on the list.';var nb=this.querySelector('button');var nt=nb.textContent;nb.textContent='Joined';nb.disabled=true;setTimeout(function(){nb.textContent=nt;nb.disabled=false},1400);this.reset()});
+  document.getElementById('news-form').addEventListener('submit',function(e){e.preventDefault();var em=this.querySelector('input').value;var n=ls(K.news,[]);n.push({email:em,at:Date.now()});sv(K.news,n);var nm=document.getElementById('news-msg');nm.textContent='Thank you, you are on the list.';nm.classList.remove('show');void nm.offsetWidth;nm.classList.add('show');var nb=this.querySelector('button');var nt=nb.textContent;nb.textContent='Joined';nb.disabled=true;setTimeout(function(){nb.textContent=nt;nb.disabled=false},1400);this.reset()});
  }
 }
 function cardHTML(p){
@@ -116,7 +119,7 @@ function initHome(){
  '<div class="hero-nav"><button id="hero-prev" aria-label="Previous slide">&#8249;</button><button id="hero-next" aria-label="Next slide">&#8250;</button></div>';
  initSlider();}
  var cl=document.getElementById('cat-list');
- if(cl){cl.innerHTML=categories.map(function(c){return '<a class="cat-row" href="category.html?cat='+c.id+'"><img src="'+c.image+'" alt="'+esc(c.name)+'"><span><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p></span><span class="go" aria-hidden="true">&#8594;</span></a>'}).join('')}
+ if(cl){cl.innerHTML=categories.map(function(c){return '<a class="cat-row" href="category.html?cat='+c.id+'"><span class="cat-pic"><img src="'+c.image+'" alt="'+esc(c.name)+'"></span><span><h3>'+esc(c.name)+'</h3><p>'+esc(c.description)+'</p></span><span class="go" aria-hidden="true">&#8594;</span></a>'}).join('')}
  var fb=document.getElementById('feat-big'),fs=document.getElementById('feat-side');
  var feat=products.filter(function(p){return p.isFeatured});
  if(fb&&feat.length){fb.innerHTML=cardHTML(feat[0]);bindCards(fb)}
@@ -253,7 +256,7 @@ function initContact(){
  var f=document.getElementById('contact-form');if(!f)return;
  document.getElementById('c-wa').innerHTML='WhatsApp: <a href="'+waLink('Hello NJ Rework Jacket, I have a wholesale enquiry.')+'" target="_blank" rel="noopener">'+esc(settings.whatsapp)+'</a>';
  document.getElementById('c-email').textContent='Email: '+(settings.email||'to be confirmed');
- f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]');var bt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Sending…'}var fd=new FormData(f);var m=ls(K.msgs,[]);m.push({name:fd.get('name'),email:fd.get('email'),phone:fd.get('phone'),message:fd.get('message'),at:Date.now()});sv(K.msgs,m);document.getElementById('c-done').textContent='Thank you, your message is saved. We reply to confirm the details of your enquiry.';f.reset();if(btn)setTimeout(function(){btn.disabled=false;btn.textContent=bt},900)});
+ f.addEventListener('submit',function(e){e.preventDefault();var btn=f.querySelector('button[type=submit]');var bt=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Sending…'}var fd=new FormData(f);var m=ls(K.msgs,[]);m.push({name:fd.get('name'),email:fd.get('email'),phone:fd.get('phone'),message:fd.get('message'),at:Date.now()});sv(K.msgs,m);var cd=document.getElementById('c-done');cd.textContent='Thank you, your message is saved. We reply to confirm the details of your enquiry.';cd.classList.remove('show');void cd.offsetWidth;cd.classList.add('show');f.reset();if(btn)setTimeout(function(){btn.disabled=false;btn.textContent=bt},900)});
 }
 function initPage(){
  var pg=document.body.getAttribute('data-page');
@@ -270,5 +273,17 @@ function initPage(){
  if(pg==='contact')initContact();
 }
 window.NJD2={settings:settings,products:products,categories:categories,K:K,ls:ls,sv:sv,money:money,toast:showToast};
-document.addEventListener('DOMContentLoaded',function(){renderChrome();initPage()});
+document.addEventListener('DOMContentLoaded',function(){renderChrome();initPage();
+ /* Round 2: section entrances. Progressive enhancement only - without this
+    observer (or under reduced motion) every section is simply visible. */
+ if(!RM&&'IntersectionObserver' in window){
+  var secs=document.querySelectorAll('main section');
+  if(secs.length){
+   document.documentElement.classList.add('rv');
+   var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('inview');io.unobserve(en.target)}})},{threshold:0,rootMargin:'0px 0px -8% 0px'});
+   secs.forEach(function(s){io.observe(s)});
+   setTimeout(function(){secs.forEach(function(s){if(s.getBoundingClientRect().top<window.innerHeight)s.classList.add('inview')})},2500);
+  }
+ }
+});
 })();
